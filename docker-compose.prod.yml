@@ -3,9 +3,13 @@ version: "3.8"  # Especifica la versión del motor de Compose para compatibilida
 services:
   # --- Servicio de Frontend ---
   app:
-    build: ./frontend  # No usa una imagen de Docker Hub; la construye desde la carpeta /frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: http://localhost:3000
     ports:
-      - 80:5173  # Accedes por el puerto 80 en tu PC y redirige al 5173 del contenedor (común en Vite).
+      - 80:80  # Accedes por el puerto 80 en tu PC y redirige al 5173 del contenedor (común en Vite).
     volumes:
       - ./frontend/src:/app/src  # Sincroniza la carpeta local /frontend/src con /app/src del contenedor para Hot Reload.
 
