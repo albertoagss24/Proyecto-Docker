@@ -1,0 +1,34 @@
+version: "3.8"  # Especifica la versión del motor de Compose para compatibilidad.
+
+services:
+  # --- Servicio de Frontend ---
+  app:
+    build: ./frontend  # No usa una imagen de Docker Hub; la construye desde la carpeta /frontend
+    ports:
+      - 80:5173  # Accedes por el puerto 80 en tu PC y redirige al 5173 del contenedor (común en Vite).
+    volumes:
+      - ./frontend/src:/app/src  # Sincroniza la carpeta local /frontend/src con /app/src del contenedor para Hot Reload.
+
+  # --- Servicio de Backend ---
+  api:
+    build: ./backend  # Construye la imagen usando el Dockerfile dentro de la carpeta /backend.
+    ports:
+      - "3000:3000"  # Mapeo de puerto para que tu PC pueda hacer peticiones a la API.
+    environment:
+      DB_URL: mongodb://db/gamify  # Variable de entorno: El host "db" coincide con el nombre del servicio de abajo.
+    volumes:
+      - ./backend/app:/app/app  # Sincroniza la carpeta local /backend/app con /app/app del contenedor para Hot Reload.
+    depends_on:
+      - db  # La API no arranca hasta que el contenedor 'db' esté creado.
+
+  # --- Servicio de Base de Datos ---
+  db:
+    image: mongo:5.0.19-focal  # Descarga la imagen oficial de MongoDB versión 5.
+    ports:
+      - "27017:27017"  # Puerto estándar de MongoDB (opcional si solo la usa el backend).
+    volumes:
+      - gamify:/data/db  # Usa un volumen nombrado para que tus datos no se borren al eliminar el contenedor.
+
+# Definición de volúmenes persistentes que Docker gestionará internamente.
+volumes:
+  gamify:  # Aquí se guardarán físicamente los datos de la base de datos de MongoDB.
